@@ -52,21 +52,22 @@ pub fn tool_available(name: &str) -> bool {
     found
 }
 
-/// The `weld` executable beside this test binary. `cargo test` builds it as part of
-/// the bin target; `cargo test --lib` does not, so say which command is missing rather
-/// than failing later on an absent program.
+/// The `weld` executable this crate builds. `cargo test` builds it as part of the bin
+/// target; `cargo test --lib` does not, so say which command is missing rather than
+/// failing later on an absent program. Cargo places the test binary at a depth that has
+/// changed between releases, so every directory up to `target` is searched.
 #[allow(dead_code)]
 pub fn weld_binary() -> String {
-    let mut path = std::env::current_exe().expect("test binary path");
-    path.pop();
-    if path.ends_with("deps") {
-        path.pop();
+    let exe = std::env::current_exe().expect("test binary path");
+    let name = format!("weld{}", std::env::consts::EXE_SUFFIX);
+    for dir in exe.ancestors().skip(1) {
+        let candidate = dir.join(&name);
+        if candidate.is_file() {
+            return candidate.to_string_lossy().into_owned();
+        }
+        if dir.file_name().is_some_and(|last| last == "target") {
+            break;
+        }
     }
-    let weld = path.join("weld");
-    assert!(
-        weld.is_file(),
-        "{} is not built: run `cargo build --bin weld`",
-        weld.display()
-    );
-    weld.to_string_lossy().into_owned()
+    panic!("{name} is not built: run `cargo build --bin weld`");
 }
