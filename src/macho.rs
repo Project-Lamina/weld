@@ -537,7 +537,7 @@ mod tests {
         }
 
         fn weld(dir: &Path, args: &[&str]) {
-            let output = Command::new(&weld_binary())
+            let output = Command::new(weld_binary())
                 .current_dir(dir)
                 .args(args)
                 .output()
@@ -844,7 +844,7 @@ mod tests {
                 .status()
                 .unwrap();
             assert!(status.success());
-            let output = Command::new(&weld_binary())
+            let output = Command::new(weld_binary())
                 .current_dir(dir)
                 .args(["main.o", "-o", "main"])
                 .output()
